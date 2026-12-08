@@ -26,24 +26,18 @@ export function isDesktopViewport() {
 }
 
 /**
- * Matches Tailwind's `xl` breakpoint — the width at which the header's desktop
- * cluster (five nav links plus both calls to action) fits on one line.
+ * Matches Tailwind's `lg` breakpoint — the desktop/mobile divide for the header.
  *
- * It is not `lg`: measured against the loaded webfonts, that cluster needs
- * about 1155px of inner width, and at `lg` (1024px) the container only offers
- * ~932px. The labels then wrapped to two lines and the bar grew taller. `xl`
- * leaves ~27px of slack, so the row holds together with the fonts still
- * settling. Anything narrower gets the overlay menu, which is a better fit for
- * a tablet or a small laptop anyway.
+ * At `lg` the bar has room for the logo, the five nav links and the language
+ * selector on one line. The primary call to action joins them at `xl`, and the
+ * secondary CTA at `2xl`, where there is room for it. Anything narrower keeps
+ * the overlay menu, where every control remains available without squeezing a
+ * label onto a second line.
  */
-export const BREAKPOINT_XL = '(min-width: 1280px)'
+export const BREAKPOINT_LG = '(min-width: 1024px)'
 
-/**
- * The four-group desktop navbar (logo, links, language selector, actions) needs
- * more room than the original three-group bar, so it starts at `2xl`. Below it
- * the overlay menu keeps every control without squeezing any label.
- */
-export const BREAKPOINT_2XL = '(min-width: 1536px)'
+/** Matches Tailwind's `xl` breakpoint — where the primary header CTA fits. */
+export const BREAKPOINT_XL = '(min-width: 1280px)'
 
 /** Subscribe to a media query, returning an unsubscribe function. */
 export function onMediaChange(query, handler) {

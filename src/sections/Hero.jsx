@@ -110,7 +110,7 @@ export default function Hero() {
       ref={rootRef}
       data-nav-sentinel
       aria-labelledby="hero-heading"
-      className="relative isolate min-h-[100svh] overflow-hidden bg-ink text-canvas"
+      className="relative isolate min-h-[100svh] overflow-hidden bg-ink text-canvas [--focus-ring:var(--color-accent-on-dark)]"
     >
       {/* ---- Photograph plane -------------------------------------------- */}
       <div ref={imageWrapRef} className="absolute inset-0 will-change-[clip-path]">
@@ -181,7 +181,12 @@ export default function Hero() {
               ref={actionsRef}
               className="flex flex-wrap items-center gap-3 lg:col-span-6 lg:col-start-7 lg:justify-end"
             >
-              <Button to={ROUTES.sourcing} variant="accent" size="lg">
+              <Button
+                to={ROUTES.sourcing}
+                variant="accent"
+                size="lg"
+                className="focus-visible:outline-accent-on-dark!"
+              >
                 {tr('Explore Our Services')}
               </Button>
               <Button to={ROUTES.contact} variant="ghost" size="lg">

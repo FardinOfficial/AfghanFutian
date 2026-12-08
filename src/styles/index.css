@@ -241,9 +241,11 @@
     color: var(--color-on-accent);
   }
 
-  /* Visible, brand-consistent focus for keyboard users only. */
+  /* Visible, brand-consistent focus for keyboard users only. The ring colour
+     follows the surface: a dark section sets `--focus-ring` to the light accent
+     so the indicator never disappears into the ink ground. */
   :focus-visible {
-    outline: 2px solid var(--color-ink);
+    outline: 2px solid var(--focus-ring, var(--color-ink));
     outline-offset: 3px;
     border-radius: 2px;
   }

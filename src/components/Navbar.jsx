@@ -10,7 +10,7 @@ import { LocaleLink, LocaleNavLink } from '@/i18n/LocaleLink'
 import { useNavigation } from '@/i18n/hooks'
 import { EASE, gsap, useGSAP } from '@/lib/gsap'
 import { onIntroComplete } from '@/lib/intro'
-import { BREAKPOINT_2XL, onMediaChange, prefersReducedMotion } from '@/lib/motion'
+import { BREAKPOINT_LG, onMediaChange, prefersReducedMotion } from '@/lib/motion'
 import { useLenis } from '@/hooks/useSmoothScroll'
 import { useNavSentinel } from '@/hooks/useNavSentinel'
 
@@ -78,7 +78,7 @@ export default function Navbar() {
   /* ---- Never leave the overlay open past the breakpoint that hides it ---- */
   useEffect(() => {
     if (!menuOpen) return undefined
-    return onMediaChange(BREAKPOINT_2XL, (isDesktop) => {
+    return onMediaChange(BREAKPOINT_LG, (isDesktop) => {
       if (isDesktop) setMenuOpen(false)
     })
   }, [menuOpen])
@@ -200,7 +200,7 @@ export default function Navbar() {
     <>
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[110] focus:bg-ink focus:px-5 focus:py-3 focus:font-sans focus:text-xs focus:uppercase focus:tracking-[0.16em] focus:text-canvas"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[110] focus:bg-ink focus:px-5 focus:py-3 focus:font-sans focus:text-xs focus:uppercase focus:tracking-[0.16em] focus:text-canvas focus-visible:outline-accent-on-dark"
       >
         {tr('Skip to content')}
       </a>
@@ -209,14 +209,15 @@ export default function Navbar() {
         ref={headerRef}
         className={`fixed inset-x-0 top-0 z-[80] transition-[background-color,border-color,backdrop-filter] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           overHero
-            ? 'border-b border-transparent bg-transparent text-canvas'
-            : 'border-b border-line bg-canvas/85 text-ink backdrop-blur-[14px]'
+            ? 'border-b border-transparent bg-transparent text-canvas [--focus-ring:var(--color-accent-on-dark)]'
+            : 'border-b border-line bg-canvas/85 text-ink backdrop-blur-[14px] [--focus-ring:var(--color-ink)]'
         }`}
       >
-        {/* Four groups on desktop — logo, links, language selector and actions —
-            spaced by justify-between so the gap on either side of the selector
-            is identical. `2xl` gives those groups room without shrinking any
-            label; below it only the logo and the menu toggle remain. */}
+        {/* Up to four groups on desktop — logo, links, language selector and
+            actions — spaced by justify-between so the gap on either side of the
+            selector is identical. `lg` carries the full navigation and selector;
+            the primary CTA joins at `xl`, and the secondary CTA at `2xl`, where
+            there is room. Below `lg` only the logo and the menu toggle remain. */}
         <div className="u-container flex h-[72px] items-center justify-between gap-6 2xl:h-[84px] 2xl:gap-8">
           <LocaleLink
             to={ROUTES.home}
@@ -229,17 +230,18 @@ export default function Navbar() {
             <Logo onDark={overHero} />
           </LocaleLink>
 
-          {/* Desktop navigation. Held back to `2xl`: five links, the selector
-              and two calls to action need room to breathe in every language.
-              See BREAKPOINT_2XL in `src/lib/motion.js`. */}
-          <nav aria-label={tr('Primary')} className="hidden shrink-0 2xl:block">
+          {/* Desktop navigation. Starts at `lg`, where the five links and the
+              selector fit on one line in every language. The primary CTA joins
+              at `xl`, and the secondary CTA at `2xl`. See BREAKPOINT_LG in
+              `src/lib/motion.js`. */}
+          <nav aria-label={tr('Primary')} className="hidden shrink-0 lg:block">
             <ul className="flex items-center gap-6">
               {NAVBAR_LINKS.map((item) => (
                 <li key={item.to}>
                   <LocaleNavLink
                     to={item.to}
                     className={({ isActive }) =>
-                      `u-link font-sans text-[0.8125rem] tracking-[0.01em] transition-colors duration-300 ${
+                      `u-link whitespace-nowrap font-sans text-[0.8125rem] tracking-[0.01em] transition-colors duration-300 ${
                         overHero
                           ? `[--u-link-underline:var(--color-accent-on-dark)] ${
                               isActive ? 'text-canvas' : 'text-canvas/75 hover:text-accent-on-dark'
@@ -259,18 +261,22 @@ export default function Navbar() {
 
           {/* The selector is a peer of the links and the actions, not a child
               of either, so its two neighbouring gaps stay equal. */}
-          <div className="hidden shrink-0 2xl:block">
+          <div className="hidden shrink-0 lg:block">
             <LanguageSwitcher tone={overHero ? 'dark' : 'light'} />
           </div>
 
-          <div className="flex shrink-0 items-center gap-3">
+          {/* Actions join at `xl`, after the links and selector, so the bar
+              never carries an empty flex item at the `lg` stage. */}
+          <div className="hidden shrink-0 items-center gap-3 xl:flex">
             {/* Hidden via a wrapper, not on the Button itself.
                 `Button`'s base classes always include `inline-flex`, and
                 Tailwind emits `.hidden` before `.inline-flex`, so
-                `className="hidden 2xl:inline-flex"` silently loses and the CTA
+                `className="hidden xl:inline-flex"` silently loses and the CTA
                 stays visible on phones. Hiding the wrapper sidesteps the
                 specificity tie entirely. */}
-            <div className="hidden items-center gap-3 2xl:flex">
+            {/* The secondary CTA only appears where the four-group bar has
+                room for it. The primary contact CTA joins at `xl`. */}
+            <div className="hidden 2xl:block">
               <Button
                 to={ROUTES.schedule}
                 variant={overHero ? 'ghost' : 'outline'}
@@ -279,30 +285,30 @@ export default function Navbar() {
               >
                 {tr('Schedule a Meeting')}
               </Button>
-              <Button
-                to={ROUTES.contact}
-                variant={overHero ? 'ghost' : 'solid'}
-                className="rounded-xl"
-              >
-                {tr('Start a Conversation')}
-              </Button>
             </div>
-
-            {/* Mobile trigger */}
-            <button
-              ref={toggleRef}
-              type="button"
-              onClick={() => (menuOpen ? closeMenu() : setMenuOpen(true))}
-              aria-expanded={menuOpen}
-              aria-controls="mobile-navigation"
-              aria-label={tr(menuOpen ? 'Close menu' : 'Open menu')}
-              className={`flex h-11 w-11 items-center justify-center rounded-xl border transition-colors duration-500 2xl:hidden ${
-                overHero ? 'border-line-invert text-canvas' : 'border-line text-ink'
-              }`}
+            <Button
+              to={ROUTES.contact}
+              variant={overHero ? 'ghost' : 'solid'}
+              className="rounded-xl"
             >
-              {menuOpen ? <X size={17} strokeWidth={1.5} /> : <Menu size={17} strokeWidth={1.5} />}
-            </button>
+              {tr('Start a Conversation')}
+            </Button>
           </div>
+
+          {/* Mobile trigger */}
+          <button
+            ref={toggleRef}
+            type="button"
+            onClick={() => (menuOpen ? closeMenu() : setMenuOpen(true))}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-navigation"
+            aria-label={tr(menuOpen ? 'Close menu' : 'Open menu')}
+            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition-colors duration-500 lg:hidden ${
+              overHero ? 'border-line-invert text-canvas' : 'border-line text-ink'
+            }`}
+          >
+            {menuOpen ? <X size={17} strokeWidth={1.5} /> : <Menu size={17} strokeWidth={1.5} />}
+          </button>
         </div>
       </header>
 
@@ -316,7 +322,7 @@ export default function Navbar() {
           aria-modal="true"
           aria-label={tr('Site navigation')}
           onClick={onBackdropClick}
-          className="fixed inset-0 z-[90] flex flex-col overflow-hidden bg-ink text-canvas 2xl:hidden"
+          className="fixed inset-0 z-[90] flex flex-col overflow-hidden bg-ink text-canvas [--focus-ring:var(--color-accent-on-dark)] lg:hidden"
         >
           <div className="u-container flex h-[72px] shrink-0 items-center justify-between">
             <Logo onDark />
@@ -362,7 +368,7 @@ export default function Navbar() {
                 size="lg"
                 icon={false}
                 onClick={closeMenu}
-                className="w-full rounded-xl"
+                className="w-full rounded-xl focus-visible:outline-accent-on-dark!"
               >
                 {tr('Schedule a Meeting')}
               </Button>
